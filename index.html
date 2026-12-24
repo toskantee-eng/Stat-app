@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d32"><title>ShrimpLab • ประเมินน้ำหนักกุ้ง</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--navy:#101d32;--ink:#14243a;--muted:#4b5e74;--line:#d8e1ec;--surface:#fff;--wash:#f2f6fb;--accent:#075985;--accent-dark:#0c4266}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.58 system-ui,-apple-system,sans-serif}
+header{background:var(--navy);color:#fff;padding:24px 0 35px;border-bottom:3px solid #2c7197}
+main,.wrap{width:min(1040px,calc(100% - 34px));margin:auto}main{padding:21px 0 55px}
+.row,nav,.brand{display:flex;align-items:center;gap:10px}.brand{justify-content:space-between;margin-bottom:18px}
+.brand b{font-size:24px;line-height:1.3;letter-spacing:-.45px}.brand [id=count]{color:#deecfa;font-size:13px;background:#233951;padding:6px 12px;border-radius:9px}
+.brand small{display:block;color:#c5d9ec;font-size:13px;font-weight:500;margin:5px 0 0}
+svg{vertical-align:middle;margin-right:6px}nav{gap:7px;padding-top:13px;border-top:1px solid #354963}
+button,.btn,select,input{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid #bccbdb;min-height:44px;color:inherit;background:#fff;max-width:100%}
+button,.btn{cursor:pointer;text-align:center;font-weight:680}button:hover,.btn:hover{filter:brightness(.95)}button:disabled{opacity:.54;cursor:not-allowed}
+:focus-visible{outline:3px solid #0085ba;outline-offset:3px}nav button{border:1px solid transparent;background:transparent;color:#ddedf9;padding:8px 15px}
+nav button:focus-visible{outline-color:#8dd4fe}nav .active{background:#eaf6ff;color:#144e72;border-color:#9fcae2}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:17px;align-items:start}.card{padding:19px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 5px #192e4510;margin-bottom:15px;min-width:0}
+h2,h3,p{margin:0 0 9px}h2{font-size:20px;letter-spacing:-.18px}h3{font-size:16px}small,.muted,summary{color:var(--muted);font-size:14px}
+summary{cursor:pointer;font-weight:690;padding:7px 0}details ol{padding-left:22px}.row>*{flex:1;min-width:0}
+.primary{background:var(--accent);color:#fff;border-color:transparent}.primary:hover{background:var(--accent-dark)}.soft{background:#eaf4fb;color:#0c4e77;border-color:#d0e4f4}.danger,.X{color:#9f2345}.O{color:#124d87}
+.full,select,input{width:100%}.mt,details{margin-top:12px}.stage{position:relative;background:#f5f9fd;border:2px dashed #b3cade;border-radius:12px;overflow:hidden;margin:14px 0}
+.empty{padding:33px 8px;text-align:center;color:#345369}.empty svg{display:block;margin:0 auto 12px}
+#cameraPreview{display:block;width:100%;max-height:350px;background:#15263a;border-radius:10px;object-fit:contain}
+.file-pick{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:44px}.file-pick input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;width:100%;padding:0;border:0}.file-pick:focus-within{outline:3px solid #0085ba}
+canvas{display:block;width:100%;max-height:380px;object-fit:contain;background:#15263a}.badge{padding:3px 10px;border-radius:8px;background:#e8f2fb;font-size:14px;font-weight:bold}
+.big{font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.28;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.box,#notice:not(:empty){padding:13px;background:#edf5fb;border-radius:10px;margin:10px 0;border:1px solid #d7e6f2}
+.warn,#notice:not(:empty){color:#70420a;background:#fff6e4;border-color:#ebd1a0}#notice:not(:empty){position:sticky;top:6px;z-index:3;box-shadow:0 2px 8px #1232;cursor:pointer}
+.entry{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:13px 0}.entry div{flex:1}
+.thumb{width:72px;height:72px;border-radius:9px;object-fit:contain;background:#eaf1f8}.rail{display:flex;gap:8px;overflow:auto;padding:8px 0}
+.rail figure{margin:0;text-align:center;flex:1}dialog{width:min(415px,94%);border:1px solid var(--line);border-radius:14px;color:inherit;padding:22px}dialog::backdrop{background:#0e1e34a0}
+input[type=range]{accent-color:var(--accent);min-height:36px;padding:0}progress{width:100%;height:10px;accent-color:var(--accent)}label{display:block}a{color:var(--accent)}[hidden]{display:none!important}
+.readiness{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,245px);align-items:center;column-gap:16px;border-left:4px solid #20729f;padding:12px 15px;margin:0 0 16px}
+.readiness strong,.readiness small{display:block}.readiness strong{font-size:17px}.readiness progress{display:block}
+.result-card{border-top:3px solid #1e79aa}
+.forecast-box .heading{font-weight:700;display:block;margin-bottom:6px}
+.forecast-box h3{display:inline-block;margin:7px 0;background:#fff;border:1px solid #d0deed;padding:4px 11px;border-radius:8px}
+.forecast-box p{margin:2px 0}
+#weight,#correct{font-variant-numeric:tabular-nums}
+@media(max-width:700px){main,.wrap{width:calc(100% - 24px)}.grid{display:block}.card{padding:15px}nav button{flex:1;padding:8px 3px;font-size:15px}.row{gap:7px}.btn,button{padding:9px 7px}.brand b{font-size:21px}.brand [id=count]{font-size:11px;padding:6px 8px}.empty{padding:22px 7px}.readiness{grid-template-columns:1fr;row-gap:7px}.readiness progress{max-width:100%}}
+.board{grid-column:1/-1}
+.road{display:flex;align-items:flex-start;overflow:auto;max-height:294px;min-height:170px;border:1px solid #cee0dd;border-radius:10px;background:linear-gradient(to right,transparent 41px,#dbe8e5 41px),linear-gradient(to bottom,transparent 41px,#dbe8e5 41px);background-size:42px 42px;margin:10px 0;overscroll-behavior:contain}
+.road>div{flex:0 0 42px}
+.road button{display:block;width:34px;height:34px;min-height:0;padding:0;margin:4px auto 8px;border-radius:50%;font:800 20px/32px system-ui;border:0}
+.road .X{background:#ffeaeb}.road .O{background:#e1efff}
+.road>div:last-child button:last-child{color:white;box-shadow:0 0 0 2px white,0 0 0 3px #146956}
+.road>div:last-child .X:last-child{background:#be2d41}
+.road>div:last-child .O:last-child{background:#165caf}
+.road:empty{min-height:0;border:none;background:none}
+.road:empty:before{content:'บันทึกผลชั่งจริงเพื่อเริ่มตาราง';color:#516f6a}
+#result, #answer, #list {overflow-wrap:anywhere}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><b><svg width="37" height="38" viewBox="0 0 44 44" fill="none" stroke="#8ad4ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M40 8Q7 0 5 21Q4 39 24 36L33 40L30 33L36 28L24 30Q12 31 14 22Q16 15 31 20Z M23 6L22 17M13 10L17 19M5 21L14 23M11 32L16 28M23 20L27 25M18 19L21 24"/><circle cx="30" cy="12" r="1"/></svg>ShrimpLab<small>เครื่องมือประเมินน้ำหนักจากภาพ</small></b><span id="count">คลังส่วนตัว</span></div>
+<nav aria-label="เมนู ShrimpLab"><button class="active" aria-pressed="true">วิเคราะห์</button><button aria-pressed="false">คลังภาพ</button><button aria-pressed="false">ผลทดสอบ</button></nav></div></header>
+<main><div id="notice" role="status" onclick="this.textContent=''"></div>
+<section class="grid"><aside class="card readiness board" aria-live="polite">
+<div><strong id="readyTitle">กำลังเปิดคลังภาพ</strong><small id="readyHelp">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้</small></div>
+<progress aria-label="ความพร้อมของชุดอ้างอิง 5 ภาพ" id="readyProgress" max="5" value="0"></progress></aside>
+<div class="card"><h2>1 · ถ่ายกุ้งทีละตัว</h2>
+<div class="muted">ถ่ายหรือเลือกภาพได้เลย ทุกภาพที่ชั่งจริงจะผ่านการบันทึกและเป็นตัวอย่างอ้างอิง โปรแกรมปรับแสง พื้นหลัง และขอบกุ้งอัตโนมัติ</div>
+<div class="stage" id="drop"><div class="empty" id="empty">
+<svg width="76" height="62" viewBox="0 0 76 62" fill="none" stroke="#1f6d9b" stroke-width="3"><rect x="6" y="13" width="64" height="45" rx="10"/><path d="M23 13L28 4H48L53 13"/><circle cx="38" cy="35" r="14" fill="#dceffc"/><circle cx="59" cy="23" r="2"/></svg>
+<b>ถ่ายหรือเลือกภาพกุ้งหนึ่งตัว</b><br><small>หรือลากภาพมาวางที่นี่</small></div><canvas hidden id="view"></canvas></div>
+<div class="row"><button class="primary" id="openCamera" type="button">เปิดกล้องสด</button><label class="btn soft file-pick">ถ่ายด้วยกล้องมือถือ<input id="camera" type="file" accept="image/*" capture="environment" aria-label="ถ่ายด้วยกล้องมือถือ"></label></div>
+<label class="btn full soft file-pick mt">เลือกภาพจากเครื่อง<input id="album" type="file" accept="image/*" aria-label="เลือกภาพจากเครื่อง"></label>
+<div id="liveCamera" hidden class="mt"><video id="cameraPreview" autoplay muted playsinline></video><div class="row mt"><button id="takePhoto" class="primary" disabled>ถ่ายภาพนี้</button><button id="closeCamera">ปิดกล้อง</button></div></div>
+<small id="cameraHelp" class="muted" aria-live="polite">หากกล้องสดเปิดไม่ได้ ใช้ปุ่มกล้องมือถือหรือเลือกภาพจากเครื่องได้</small>
+<div id="tools" hidden class="mt"><div class="row"><button id="toggle">ดูภาพต้นฉบับ</button><button id="clear">ล้างภาพ</button></div>
+<div id="quality" aria-live="polite"></div>
+<details><summary>ตั้งค่าภาพเพิ่มเติม (ไม่จำเป็น)</summary><button id="autoAgain" class="soft full" type="button">ปรับให้อัตโนมัติอีกครั้ง</button><label class="mt">ปรับความไวของขอบเอง<input type="range" min="6" max="180" id="threshold"></label><div class="row"><small>เพิ่มพื้นที่</small><small style="text-align:right">ลดพื้นที่</small></div></details></div>
+<p><small>ผลประเมิน 2 ตำแหน่ง ไม่ปัดเศษขึ้น: 0.26 → O คู่ · 0.25 → X คี่ ส่วนผลชั่งจริงเก็บตามที่กรอก</small></p>
+</div>
+<div><div class="card result-card"><h2>2 · ผลประเมินก่อนชั่ง</h2><div aria-live="polite" id="result"></div></div>
+<div class="card"><h2>3 · บันทึกผลชั่งจริง</h2><label for="weight">น้ำหนักจริง (กรัม) <small>รองรับทั้ง 0.xx และ 1 กรัมขึ้นไป · เริ่มกรอกหลังอ่านผล ระบบจะล็อกคำทำนายเดิมไว้</small></label><input type="text" inputmode="decimal" placeholder="เช่น 0.26" id="weight" maxlength="64">
+<div class="mt" id="answer"></div><button class="full primary mt" id="save" disabled>บันทึกภาพและน้ำหนัก</button>
+<small id="saveHelp">บันทึกหนึ่งภาพต่อกุ้งหนึ่งตัว สำรองข้อมูลได้ที่คลังภาพ</small></div></div><div class="card board"><h3>ตารางผลย้อนหลัง X / O</h3><div class="streak"></div><div class="road" tabindex="0" aria-label="ผลชั่งจริงจากเก่าไปใหม่"></div><small><b class="X">X คี่</b> · <b class="O">O คู่</b> · ผลซ้ำเรียงลง ↓ เปลี่ยนผลขึ้นคอลัมน์ใหม่ → ช่องสีเข้มคือผลล่าสุด</small><div class="muted info">แตะช่องเพื่อดูน้ำหนักและเวลาบันทึก</div></div></section>
+<section hidden><div class="card"><h2>คลังภาพส่วนตัว</h2><div id="stats"></div><h3>ตารางผลย้อนหลัง X / O</h3><div class="streak"></div><div class="road" tabindex="0" aria-label="ผลชั่งจริงจากเก่าไปใหม่"></div><small><b class="X">X คี่</b> · <b class="O">O คู่</b> · ผลซ้ำเรียงลง ↓ เปลี่ยนผลขึ้นคอลัมน์ใหม่ → ช่องสีเข้มคือผลล่าสุด</small><div class="muted info">แตะช่องเพื่อดูน้ำหนักและเวลาบันทึก</div>
+<details><summary>สำรองและย้ายข้อมูล</summary><p class="muted">ไฟล์ JSON มีภาพย่อ น้ำหนัก และผลประเมิน เก็บไว้เป็นส่วนตัวก่อนเปลี่ยนเครื่องหรือล้างข้อมูลเว็บไซต์ การนำเข้าจะข้ามภาพซ้ำ</p><div class="row"><button id="backup">สำรอง JSON</button><button onclick="$('restore').click()">นำเข้า JSON</button></div><input hidden type="file" id="restore" accept=".json">
+<button id="backupFallback" class="mt full">สำรองคลังสำรองแยก (ถ้ามี)</button><button id="legacy" class="mt full">ดูประวัติจากเว็บรุ่นเดิม</button><div id="old"></div>
+<button class="danger full mt" id="wipe">ล้างคลังรุ่นนี้ทั้งหมด</button></details></div>
+<div class="card"><div class="row"><h2>ล่าสุด</h2><select id="filter" aria-label="กรองผล"><option value="">ทุกผล</option><option value="O">คู่</option><option value="X">คี่</option></select></div><div id="list"></div><button id="more" class="full">ดูเพิ่มเติม</button></div></section>
+<section hidden><div class="card"><h2>เทียบคำทำนายกับผลชั่งจริง</h2><div id="metrics"></div></div>
+<div class="card"><h3>ระบบคำนวณอย่างไร</h3>ระบบเปรียบเทียบสีพื้นหลายรูปแบบ ชดเชยแสงไล่ระดับและทดลองความไวหลายระดับ จากนั้นเลือกขอบเขตที่สอดคล้องกันที่สุดโดยอัตโนมัติ
+<p class="mt">เมื่อมีอย่างน้อย 5 ตัวอย่างที่ชั่งจริง ระบบใช้ภาพทุกตัวในคลัง ภาพที่อ่านรูปร่างได้ใช้เทียบขนาด รูปร่าง และสี ภาพที่อ่านรูปร่างไม่ชัดจะให้น้ำหนักน้อยลง และภาพที่อ่านรูปร่างไม่ได้จะช่วยประเมินจากน้ำหนักจริงในประวัติ</p>
+<p>ไม่ต้องตั้งค่าแสงหรือพื้นหลังเอง ทุกภาพที่เปิดได้และมีน้ำหนักจริงจะเป็นตัวอย่างโดยไม่ต้องผ่านเกณฑ์ขอบภาพ ภาพที่อ่านรูปทรงไม่ได้จะไม่สร้างข้อมูลขนาดขึ้นเอง ระบบใช้ข้อมูลน้ำหนักย้อนหลังและแสดงความเชื่อมั่นต่ำ เมื่อข้อมูลชั่งจริงส่วนใหญ่ต่ำกว่า 1 กรัม ระบบจะลดอิทธิพลของตัวอย่างหนักผิดกลุ่มด้วยค่าเฉลี่ยเชิงเรขาคณิตถ่วงน้ำหนัก แต่ถ้าภาพตรงกับตัวอย่างตัวใหญ่ก็ยังประเมินเกิน 1 กรัมได้ ไม่ได้บังคับผลให้อยู่ที่ 0.xx ภาพไม่มีมาตราส่วนจริง จึงไม่สามารถทราบน้ำหนักหรือเลขท้ายของตาชั่งได้แน่นอน น้ําหนักประมาณและผลชั่งจริงแยกกันเสมอ</p>
+<small>จำนวนขั้นต่ำเป็นเกณฑ์เริ่มคำนวณเท่านั้น สถิติวัดจากค่าที่คำนวณก่อนบันทึกแต่ละภาพ เทียบกับการใช้ค่ามัธยฐานน้ำหนักเดิมและการเลือกฝั่งที่พบบ่อยกว่า เมื่อลบหรือแก้ข้อมูล คำทำนายเดิมของรายการอื่นจะยังคงอยู่</small></div></section>
+</main>
+<dialog id="editor"><h2>แก้ไขผลชั่งจริง</h2><img id="preview" style="width:100%;max-height:32vh;object-fit:contain" alt="ภาพที่บันทึก"><label>น้ำหนัก (กรัม)<input id="correct" inputmode="decimal" maxlength="64"></label><div class="row mt"><button onclick="$('editor').close()">ยกเลิก</button><button id="update" class="primary">บันทึก</button></div><button id="remove" class="danger full mt">ลบภาพนี้</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), tabs=[...document.querySelectorAll('nav button')], pages=[...document.querySelectorAll('section')];
+let db,rows=[],current=null,limit=20,edit,busy=false,mask=true,storageMode='opening',cameraStream=null,cameraToken=0;
+const FALLBACK_KEY='ShrimpLabPersonalV6_fallback_v1';
+function notify(s){$('notice').textContent=s}
+function tab(i){if(i!==0)stopCamera();pages.forEach((x,j)=>{x.hidden=i!==j;tabs[j].classList.toggle('active',i===j);tabs[j].setAttribute('aria-pressed',String(i===j))});notify('');window.scrollTo(0,0)}
+tabs.forEach((b,i)=>b.onclick=()=>tab(i));
+const sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>sum(a)/a.length, sorted=a=>[...a].sort((a,b)=>a-b), median=a=>{let v=sorted(a);return (v[Math.floor(v.length/2)]+v[Math.floor((v.length-1)/2)])/2};
+const valid=x=>Number.isFinite(x)&&x>0&&x<=100000;
+function readWeight(s){
+ const text=s.trim().replace(',','.');
+ return text.length<=64&&/^\d+(?:\.\d+)?$/.test(text)&&valid(Number(text))?text:'';
+}
+function weightText(n){
+ const [m,e]=String(n).split('e-');
+ return e===undefined?m:'0.'+'0'.repeat(Number(e)-1)+m.replace('.','');
+}
+const actualText=s=>typeof s.enteredWeight==='string'&&readWeight(s.enteredWeight)===s.enteredWeight&&Number(s.enteredWeight)===s.weight?s.enteredWeight:weightText(s.weight);
+const digit=w=>Number((typeof w==='string'?w:weightText(w)).slice(-1)), parity=w=>digit(w)%2?'X':'O', tag=t=>'<b class="'+t+'">'+(t==='X'?'X คี่':'O คู่')+'</b>', fmt=w=>w.toFixed(2), percent=(x,n)=>(100*x/n).toFixed(1)+'%';
+function parityExplanation(w){
+ const d=digit(w);
+ return (typeof w==='string'?w:weightText(w))+' → เลขตัวสุดท้ายคือ '+d+' · หาร 2 เหลือเศษ '+(d%2);
+}
+// Preserve full internal model precision. Truncate only the final estimate to
+// hundredths, ignoring sub-ULP binary noise around exact cent boundaries.
+function forecastText(n){
+ const scaled=n*100,nearest=Math.round(scaled);
+ const cents=Math.floor(Math.abs(scaled-nearest)<=4*Number.EPSILON*Math.max(1,Math.abs(scaled))?nearest:scaled);
+ return Math.floor(cents/100)+'.'+String(cents%100).padStart(2,'0');
+}
+const forecastValue=n=>Number(forecastText(n));
+const forecastParity=n=>parity(forecastText(n));
+const predText=p=>p.decimals===2?forecastText(p.w):weightText(p.w);
+const predParity=p=>parity(predText(p));
+const rule=()=> 'ผลประเมินใช้ทศนิยม 2 ตำแหน่ง ตัดหลักเกินโดยไม่ปัดขึ้น · ผลชั่งจริงคงตามที่กรอก';
+function request(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('ปิดแท็บอื่นแล้วลองใหม่'))})}
+async function change(fn){
+ if(storageMode==='idb'){
+  const tx=db.transaction('photos','readwrite');await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error||Error('บันทึกไม่สำเร็จ'));try{fn(tx.objectStore('photos'))}catch(e){try{tx.abort()}catch{}no(e)}});
+  await refresh();return;
+ }
+ if(storageMode==='opening')throw Error('กำลังเปิดพื้นที่บันทึก กรุณาลองอีกครั้ง');
+ // Commit a complete copy; do not mutate visible rows until persistent storage succeeds.
+ const map=new Map(rows.map(s=>[s.id,s]));
+ fn({add(s){if(map.has(s.id))throw Error('พบภาพซ้ำในคลัง');map.set(s.id,s)},put(s){map.set(s.id,s)},delete(id){map.delete(id)},clear(){map.clear()}});
+ const next=[...map.values()].sort((a,b)=>a.at-b.at);
+ if(storageMode==='local')localStorage.setItem(FALLBACK_KEY,JSON.stringify(next));
+ rows=next;render();
+}
+async function refresh(){rows=(await request(db.transaction('photos').objectStore('photos').getAll())).sort((a,b)=>a.at-b.at);render()}
+async function run(fn){
+ if(busy)return;busy=true;notify('');document.querySelector('main').inert=true;
+ try{await fn()}catch(e){let s=e.name==='QuotaExceededError'?'พื้นที่เต็ม กรุณาสำรองคลังและเพิ่มพื้นที่ก่อนบันทึก':e.name==='ConstraintError'?'พบภาพซ้ำในคลัง':e.message||'ทำรายการไม่สำเร็จ';if($('editor').open)alert(s);else notify(s)}
+ finally{busy=false;document.querySelector('main').inert=false}
+}
+function openDatabase(){
+ return new Promise((ok,no)=>{
+  let r,done=false,t;
+  const fail=e=>{if(done)return;done=true;clearTimeout(t);no(e)};
+  try{r=indexedDB.open('ShrimpLabPersonalV6',1)}catch(e){fail(e);return}
+  t=setTimeout(()=>fail(Error('เปิดคลังภาพนานเกินไป')),5000);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('photos'))r.result.createObjectStore('photos',{keyPath:'id'})};
+  r.onblocked=()=>fail(Error('คลังภาพถูกเปิดในอีกแท็บ'));
+  r.onerror=()=>fail(r.error||Error('ไม่สามารถเปิดคลังได้'));
+  r.onsuccess=()=>{if(done){r.result.close();return}done=true;clearTimeout(t);ok(r.result)};
+ });
+}
+function fallbackRows(){
+ let v=JSON.parse(localStorage.getItem(FALLBACK_KEY)||'[]');
+ if(!Array.isArray(v)||!v.every(check))throw Error('คลังสำรองไม่ถูกต้อง');
+ return v;
+}
+async function init(){
+ try{
+  db=await openDatabase();storageMode='idb';await refresh();
+  // Recover prior fallback records into the same database without overwriting existing IDs.
+  try{const previous=fallbackRows(),existing=new Map(rows.map(s=>[s.id,s])),photos=new Map(rows.map(s=>[s.photo,s]));const extra=[],conflicts=[];
+   for(const row of previous){const found=existing.get(row.id)||photos.get(row.photo);
+    if(found){if(JSON.stringify(found)!==JSON.stringify(row))conflicts.push(row);continue}
+    extra.push(row);existing.set(row.id,row);photos.set(row.photo,row);
+   }
+   if(extra.length)await change(store=>extra.forEach(s=>store.add(s)));
+   if(conflicts.length){localStorage.setItem(FALLBACK_KEY,JSON.stringify(conflicts));notify('พบข้อมูลสำรอง '+conflicts.length+' ภาพที่ต่างจากคลังหลัก จึงเก็บไว้แยก ไม่เขียนทับข้อมูลเดิม')}
+   else if(previous.length)localStorage.removeItem(FALLBACK_KEY);
+  }catch(e){notify('คลังหลักเปิดได้ แต่ยังรวมข้อมูลสำรองเดิมไม่ได้: '+(e.message||'ไม่ทราบสาเหตุ')+' ข้อมูลสำรองยังอยู่')}
+  return;
+ }catch(e){try{db?.close()}catch{}db=null}
+ try{const old=fallbackRows();const key=FALLBACK_KEY+'_probe';localStorage.setItem(key,'1');localStorage.removeItem(key);rows=old.sort((a,b)=>a.at-b.at);storageMode='local';render();notify('ใช้คลังสำรองในเบราว์เซอร์นี้ เพราะคลังหลักเปิดไม่ได้ ควรสำรอง JSON เป็นระยะ')}
+ catch(e){storageMode='memory';rows=[];render();notify('เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูลถาวร บันทึกชั่วคราวได้และต้องสำรอง JSON ก่อนปิดหน้านี้')}
+}
+// Standardise orientation and size, then estimate the backdrop from the frame edges.
+function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+async function prepare(src){
+ const im=new Image();
+ await new Promise((ok,no)=>{const timer=setTimeout(()=>no(Error('อ่านภาพนานเกินไป ลองใช้ JPG หรือ PNG')),12000);im.onload=()=>{clearTimeout(timer);ok()};im.onerror=()=>{clearTimeout(timer);no(Error('เปิดรูปไม่ได้ ลองใช้ JPG หรือ PNG (ภาพ HEIC อาจต้องแปลงก่อน)'))};im.src=src});
+ const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih)throw Error('เปิดรูปไม่ได้');
+ const scale=640/Math.max(iw,ih),sw=Math.max(1,Math.round(iw*scale)),sh=Math.max(1,Math.round(ih*scale)),large=canvas(Math.max(160,sw),Math.max(160,sh)),ctx=large.getContext('2d'),padded=sw<160||sh<160;
+ ctx.fillStyle='white';ctx.fillRect(0,0,large.width,large.height);ctx.drawImage(im,Math.floor((large.width-sw)/2),Math.floor((large.height-sh)/2),sw,sh);
+ const w=Math.round(large.width*.4),h=Math.round(large.height*.4),c=canvas(w,h),g=c.getContext('2d');g.drawImage(large,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data,n=w*h,edge=[];
+ for(let i=0;i<n;i++)if(i%w<4||i%w>=w-4||i<4*w||i>=n-4*w)edge.push(i);
+ const bg=[0,1,2].map(k=>median(edge.map(i=>d[4*i+k]))),diff=new Float32Array(n);
+ for(let i=0;i<n;i++)diff[i]=Math.hypot(d[4*i]-bg[0],d[4*i+1]-bg[1],d[4*i+2]-bg[2])/Math.sqrt(3);
+ const noise=sorted(edge.map(i=>diff[i]))[Math.floor(edge.length*.88)];
+ let hash=2166136261,second=5381;
+ for(const byte of d){hash=Math.imul(hash^byte,16777619);second=Math.imul(second,33)^byte}
+ const t=Math.min(135,Math.max(17,Math.round(noise*1.35+7)));
+ return {padded,id:(hash>>>0).toString(16)+'-'+(second>>>0).toString(16),photo:large.toDataURL('image/jpeg',.86),large,w,h,d,diff,noise,t,startThreshold:t,lightSpec:lightBackdrop(w,h,d)}
+}
+function lightBackdrop(w,h,d){
+ const band=Math.max(2,Math.round(Math.min(w,h)*.025)), edges=[[],[],[],[]];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4;
+  if(y>=h*.25&&y<h*.75){if(x<band)edges[0].push(i);if(x>=w-band)edges[1].push(i)}
+  if(x>=w*.25&&x<w*.75){if(y<band)edges[2].push(i);if(y>=h-band)edges[3].push(i)}
+ }
+ const m=edges.map(e=>[0,1,2].map(k=>median(e.map(i=>d[i+k]))));
+ const cx=[0,1,2].map(k=>avg(m.map(a=>a[k])));
+ const dx=m[1].map((v,k)=>(v-m[0][k])/Math.max(.8,1-band/w));
+ const dy=m[3].map((v,k)=>(v-m[2][k])/Math.max(.8,1-band/h));
+ const diff=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x,u=x/(w-1)-.5,v=y/(h-1)-.5;
+  const a=[0,1,2].map(k=>d[4*i+k]-Math.max(0,Math.min(255,cx[k]+dx[k]*u+dy[k]*v)));
+  const mean=avg(a);
+  diff[i]=Math.hypot(mean*(mean<0?.78:1),a[0]-mean,a[1]-mean,a[2]-mean)/Math.sqrt(3);
+ }
+ const samples=sorted(edges.flat().map(i=>diff[i/4]));
+ const noise=samples[Math.floor((samples.length-1)*.88)];
+ return {diff,t:Math.max(17,Math.min(135,Math.round(noise*1.35+7))),swing:Math.abs(avg(dx))+Math.abs(avg(dy))};
+}
+function paletteBackdrop(a){
+ const {w,h,d}=a,hist=new Map(),b=Math.max(2,Math.round(Math.min(w,h)*.045));
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(x>=b&&x<w-b&&y>=b&&y<h-b)continue;
+  const i=(y*w+x)*4,r=d[i],g=d[i+1],b0=d[i+2],key=((r>>5)<<6)|((g>>5)<<3)|(b0>>5);
+  let q=hist.get(key);if(!q){q=[0,0,0,0];hist.set(key,q)}q[0]++;q[1]+=r;q[2]+=g;q[3]+=b0;
+ }
+ const bins=[...hist.values()].sort((a,b)=>b[0]-a[0]),total=sum(bins.map(q=>q[0])),palette=[];
+ for(const q of bins){if(q[0]<total*.045&&palette.length)break;palette.push(q.slice(1).map(t=>t/q[0]));if(palette.length===7)break}
+ const diff=new Float32Array(w*h),edge=[];
+ for(let i=0;i<w*h;i++){let k=4*i,v=Infinity;
+  for(const q of palette){let dr=d[k]-q[0],dg=d[k+1]-q[1],db=d[k+2]-q[2];v=Math.min(v,Math.sqrt((dr*dr+dg*dg+db*db)/3))}
+  diff[i]=v;let x=i%w,y=Math.floor(i/w);if(x<b||x>=w-b||y<b||y>=h-b)edge.push(v)
+ }
+ const noise=sorted(edge)[Math.floor((edge.length-1)*.88)];
+ return {diff,t:Math.max(12,Math.min(130,Math.round(noise*1.2+5)))}
+}
+const clampThreshold=t=>Math.max(6,Math.min(180,Math.round(t)));
+function candidate(a,spec,t,mode,relaxed=true){
+ const c={w:a.w,h:a.h,d:a.d,diff:spec.diff,t:clampThreshold(t),mode,relaxed};segment(c);return c;
+}
+function overlap(a,b){
+ if(!a.geometry?.best||!b.geometry?.best)return 0;
+ const x=a.geometry.best,y=b.geometry.best;if(!x.length||!y.length)return 0;
+ const m=new Uint8Array(a.w*a.h);for(const i of x)m[i]=1;let intersection=0;for(const i of y)intersection+=m[i];
+ return intersection/(x.length+y.length-intersection);
+}
+function scoreCandidate(c){if(c.issue||!validFeatures(c.f)||c.clip>.75)return -Infinity;
+ const g=c.geometry;
+ return 2.4*Math.min(1,c.edgeContrast/28)+1.25*Math.min(1,c.area/.025)-1.4*g.center-2.6*g.other-12*g.edgeRatio-1.6*c.clip-1.7*Math.max(0,c.area-.4)-.9*Math.max(0,g.fill-.88);
+}
+function applyCandidate(a,c){
+ for(const k of ['f','overlay','area','clip','edgeContrast','issue','geometry','t'])a[k]=c[k];
+ a.autoMode=c.mode;
+}
+function segmentBoth(a,automatic=true){
+ const raw={diff:a.diff,t:a.startThreshold},lit=a.lightSpec;
+ const autoSpecs=[{spec:raw,mode:'raw'},{spec:lit,mode:'light'}];
+ if(!a.paletteSpec)a.paletteSpec=paletteBackdrop(a);
+ autoSpecs.push({spec:a.paletteSpec,mode:'palette'});
+ let choices=[];
+ if(automatic){for(const {spec,mode} of autoSpecs){
+  const ts=[.58,.8,1,1.25,1.6].map(k=>clampThreshold(spec.t*k));
+  for(const t of new Set(ts))choices.push(candidate(a,spec,t,mode));
+ }}else{for(const {spec,mode} of autoSpecs)choices.push(candidate(a,spec,mode==='raw'?a.t:spec.t+a.t-a.startThreshold,mode))}
+ const usable=choices.filter(c=>Number.isFinite(scoreCandidate(c)));
+ for(const c of usable){
+  // Agreement between background methods helps avoid selecting isolated threshold artifacts.
+  const support=usable.filter(o=>o!==c&&overlap(c,o)>=.74);
+  c.agreement=support.length;
+  c.consistent=support.some(o=>o.mode!==c.mode);
+  c.rank=scoreCandidate(c)+Math.min(4,support.length)*.28+(c.consistent?.35:0);
+ }
+ usable.sort((x,y)=>y.rank-x.rank);
+ let best=usable[0];
+ // Preserve the original reference representation on routine photos when equally plausible.
+ const legacy=choices.find(c=>c.mode==='raw'&&c.t===clampThreshold(a.startThreshold));
+ if(automatic&&legacy&&usable.includes(legacy)&&legacy.rank>=best.rank-.38&&overlap(legacy,best)>.8)best=legacy;
+ if(!best){
+  best=choices.sort((x,y)=>y.area-x.area)[0]||candidate(a,raw,a.startThreshold,'raw');
+  applyCandidate(a,best);a.issue=best.issue||'ข้อมูลภาพไม่เพียงพอ';a.f=null;a.autoRisk=true;a.autoLow=true;a.lit=null;return;
+ }
+ applyCandidate(a,best);
+ const rivals=usable.filter(c=>c!==best&&c.rank>=best.rank-.9&&overlap(c,best)<.55);
+ a.autoRisk=!!a.padded||best.geometry.edge>3||best.geometry.other>.55||best.clip>.35||best.area<.012||best.edgeContrast<7||rivals.length>0||(!best.consistent&&best.agreement<2);
+ a.autoLow=a.autoRisk||best.edgeContrast<7||(!best.consistent&&best.agreement<3);
+ a.autoCount=choices.length;a.autoAgreement=best.agreement;
+ // A light candidate is kept separately only to preserve the previous evidence-gated model.
+ a.lit=best.mode==='raw'?candidate(a,lit,lit.t+a.t-a.startThreshold,'light',false):null;
+}
+function segment(a){
+ const {w,h,d,diff,t}=a,n=w*h,seen=new Uint8Array(n),q=new Int32Array(n);
+ let best=[],score=0,other=0;
+ for(let i=0;i<n;i++){
+  if(seen[i]||diff[i]<=t)continue;
+  let end=1,sx=0,sy=0;q[0]=i;seen[i]=1;
+  for(let j=0;j<end;j++){
+   let p=q[j],x=p%w,y=Math.floor(p/w);sx+=x;sy+=y;
+   for(let k of [p-w,p+w,x?p-1:-1,x<w-1?p+1:-1])if(k>=0&&k<n&&!seen[k]&&diff[k]>t){seen[k]=1;q[end++]=k}
+  }
+  let rank=end/(1+5*((sx/end/w-.5)**2+(sy/end/h-.5)**2));
+  if(rank>score){other=Math.max(other,best.length);best=q.slice(0,end);score=rank}else other=Math.max(other,end)
+ }
+ const m=best.length,area=m/n,overlay=canvas(w,h),g=overlay.getContext('2d'),pixels=g.createImageData(w,h);
+ let x=0,y=0,xx=0,yy=0,xy=0,r=0,b=0,edge=0,contrast=0,clip=0,minX=w,minY=h,maxX=0,maxY=0;
+ for(let i of best){
+  let u=i%w,v=Math.floor(i/w);minX=Math.min(minX,u);maxX=Math.max(maxX,u);minY=Math.min(minY,v);maxY=Math.max(maxY,v);x+=u;y+=v;xx+=u*u;yy+=v*v;xy+=u*v;
+  r+=d[i*4]-d[i*4+1];b+=d[i*4+2]-d[i*4+1];contrast+=diff[i];
+  if(Math.min(d[i*4],d[i*4+1],d[i*4+2])>248||Math.max(d[i*4],d[i*4+1],d[i*4+2])<12)clip++;
+  if(u===0||v===0||u===w-1||v===h-1)edge++;
+  pixels.data.set([0,238,145,112],4*i)
+ }
+ g.putImageData(pixels,0,0);a.overlay=overlay;a.area=area;a.clip=m?clip/m:0;a.edgeContrast=m?contrast/m-t:0;
+ a.geometry={center:m?Math.hypot(x/m/w-.5,y/m/h-.5):1,other:m?other/m:1,edge,edgeRatio:m?edge/m:1,fill:m?m/((maxX-minX+1)*(maxY-minY+1)):0,best};
+ const edgeLimit=a.relaxed?Math.max(3,m*.015):3,otherLimit=a.relaxed?.8:.55;
+ a.issue=m<Math.max(100,n*.006)?'ตัววัตถุเล็กเกินไป':area>.69||edge>edgeLimit?'ขอบเขตไม่ชัด':other>m*otherLimit?'มีหลายส่วนใกล้เคียงกัน':null;
+ if(a.issue){a.f=null;return}
+ xx=xx/m-(x/m)**2;yy=yy/m-(y/m)**2;xy=xy/m-x*y/m/m;
+ let delta=Math.hypot(xx-yy,2*xy),major=Math.sqrt((xx+yy+delta)/n),minor=Math.sqrt(Math.max(.1,xx+yy-delta)/n);
+ a.f=[Math.log(area),Math.log(major),Math.log(minor),Math.log(area/major/minor),r/m/100,b/m/100,contrast/m/255];
+}
+function draw(){
+ const a=current;if(!a)return;const v=$('view');v.width=a.large.width;v.height=a.large.height;const g=v.getContext('2d');g.drawImage(a.large,0,0);
+ const shown=a.useLight&&a.lit&&!a.lit.issue?a.lit:a;if(mask&&shown.overlay)g.drawImage(shown.overlay,0,0,v.width,v.height);
+ $('toggle').textContent=mask?'ดูภาพต้นฉบับ':'ดูขอบเขตที่ระบบเลือก';
+ $('quality').innerHTML='<small>✓ ผ่านเกณฑ์บันทึกเป็นตัวอย่าง'+(a.issue||!validFeatures(a.f)?' · ใช้น้ำหนักจริงในประวัติ (ขอบภาพอ่านไม่ชัด)':a.autoLow?' · ลดน้ำหนักในการเทียบรูปทรงเนื่องจากภาพไม่ชัด':' · ปรับภาพอัตโนมัติแล้ว')+'</small>';
+}
+function distance(f,g){return Math.sqrt(sum([1.5,1,1,.45,.14,.14,.18].map((w,i)=>w*(f[i]-g[i])**2)))}
+// All measured examples remain eligible, including legacy history-only rows.
+const currentRows=()=>rows.filter(s=>valid(s.weight)&&typeof s.photo==='string');
+const shapeAvailable=s=>validFeatures(s.f);
+const qualityWeight=s=>!shapeAvailable(s)?.18:(s.autoRisk||s.historyOnly||s.sampleMode==='limited')?.35:1;
+// Small-shrimp mode is based on actual observations, not fabricated samples
+// or a fixed 0.xx result. Log averaging reduces leverage of isolated heavy specimens.
+function weightProfile(samples){
+ const small=samples.filter(s=>s.weight<1);
+ const active=samples.length>=5&&small.length/samples.length>=.75;
+ return {active,small:small.length,total:samples.length};
+}
+const MODEL_REV=13;
+function weightAverage(samples,weight,profile){
+ let total=0,value=0;
+ for(const s of samples){const k=weight(s);total+=k;value+=k*(profile.active?Math.log(s.weight):s.weight)}
+ const mean=value/total;
+ return profile.active?Math.exp(mean):mean;
+}
+function predict(f,samples=currentRows()){
+ const shape=samples.filter(shapeAvailable),hasShape=validFeatures(f)&&shape.length>0;
+ const weights=samples.map(s=>s.weight),base=median(weights);
+ const refs=[0,1,10].map(k=>{const n=weights.filter(v=>(k?Math.round(v*k+1e-9):Math.floor(v))%2).length;return n>weights.length/2?'X':'O'});
+ refs.push(samples.filter(s=>parity(actualText(s))==='X').length>samples.length/2?'X':'O');
+ const min=weights.reduce((a,b)=>Math.min(a,b)),max=weights.reduce((a,b)=>Math.max(a,b));
+ const profile=weightProfile(samples),prior=weightAverage(samples,qualityWeight,profile);
+ // No false image measurement: a history-only estimate uses real scale readings.
+ if(!hasShape)return {w:Math.max(.01,prior),base,refs,near:[],similar:prior,model:prior,mix:0,min,max,raw:prior,far:true,priorOnly:true,priorCount:samples.length,shapeCount:shape.length,profile};
+ const near=shape.map(s=>({s,d:distance(f,s.f)})).sort((a,b)=>a.d-b.d);
+ let spread=Math.max(.12,near[Math.min(near.length-1,Math.ceil(Math.sqrt(shape.length)))].d);
+ // If the image closely matches one weight group and the other is clearly
+ // dissimilar, emphasize that local neighborhood, including heavier shrimp.
+ const nearestSmall=near.find(a=>a.s.weight<1),nearestLarge=near.find(a=>a.s.weight>=1);
+ if(profile.active&&nearestSmall&&nearestLarge&&near[0].d<=.35){
+  const competing=near[0].s.weight<1?nearestLarge.d:nearestSmall.d;
+  if(competing>near[0].d+.25)spread=Math.max(.12,Math.min(spread,(near[0].d+competing)/3));
+ }
+ let total=0,value=0;
+ const accumulate=(s,k)=>{total+=k;value+=k*(profile.active?Math.log(s.weight):s.weight)};
+ for(let a of near){let k=qualityWeight(a.s)/(1+(a.d/spread)**3);accumulate(a.s,k)}
+ // Featureless photographs remain references, but cannot prove a size match.
+ const noShape=samples.filter(s=>!shapeAvailable(s));
+ for(const s of noShape){const k=qualityWeight(s);accumulate(s,k)}
+ const q=shape.map(qualityWeight),qSum=sum(q),x=shape.map(s=>s.f[0]),y=shape.map(s=>Math.log(s.weight)),mx=sum(x.map((v,i)=>v*q[i]))/qSum,my=sum(y.map((v,i)=>v*q[i]))/qSum;
+ const slope=Math.max(0,Math.min(2,sum(x.map((v,i)=>q[i]*(v-mx)*(y[i]-my)))/(.06+sum(x.map((v,i)=>q[i]*(v-mx)**2)))));
+ const model=Math.exp(my+slope*(f[0]-mx)),mix=Math.max(0,Math.min(.55,(qSum-5)/25));
+ const similar=profile.active?Math.exp(value/total):value/total,raw=profile.active?Math.exp((1-mix)*Math.log(similar)+mix*Math.log(model)):similar*(1-mix)+model*mix;
+ const w=Math.max(min,Math.min(max,raw));
+ return {w:Math.max(.01,w),base,refs,near,similar,model,mix,min,max,raw,priorOnly:false,priorCount:noShape.length,shapeCount:shape.length,profile,far:near[0].d>.65||f[0]<x.reduce((a,b)=>Math.min(a,b))-.15||f[0]>x.reduce((a,b)=>Math.max(a,b))+.15||qSum<MIN_IMAGES}
+}
+const correctedWeight=(raw,offset)=>Math.max(.01,Math.min(100000,raw+offset));
+function calibration(samples,profile=weightProfile(samples)){
+ const validPairs=samples.filter(s=>!s.autoRisk&&!s.pred?.provisional&&s.pred?.lastDigitRule===true&&s.pred.decimals===2&&s.pred.modelRev===MODEL_REV&&s.pred.smallMode===profile.active&&typeof s.enteredWeight==='string'&&valid(s.pred.uncorrected));
+ if(validPairs.length<40)return {offset:0,n:validPairs.length,blocks:null};
+ const recent=validPairs.slice(-40);
+ const offset=median(recent.slice(0,20).map(s=>s.weight-s.pred.uncorrected));
+ const blocks=[recent.slice(20,30),recent.slice(30)].map(group=>{
+  const base=avg(group.map(s=>Math.abs(s.weight-forecastValue(s.pred.uncorrected))));
+  const adjusted=avg(group.map(s=>Math.abs(s.weight-forecastValue(correctedWeight(s.pred.uncorrected,offset)))));
+  const hitBase=group.filter(s=>parity(actualText(s))===forecastParity(s.pred.uncorrected)).length;
+  const hitAdjusted=group.filter(s=>parity(actualText(s))===forecastParity(correctedWeight(s.pred.uncorrected,offset))).length;
+  return {base,adjusted,hitBase,hitAdjusted};
+ });
+ return {offset:blocks.every(g=>g.base>0&&g.adjusted<g.base&&g.adjusted<=.9*g.base&&g.hitAdjusted>=g.hitBase)?offset:0,n:40,blocks};
+}
+function calibrationReport(c){
+ if(!c.blocks)return '<p class="muted">เก็บผลประเมินก่อนชั่งและน้ำหนักจริง '+c.n+' / 40 ครั้ง เพื่อทดสอบว่าควรปรับสูตรหรือไม่</p>';
+ const detail=c.blocks.map((g,i)=>'ชุด '+(i+1)+': คลาดเฉลี่ย '+fmt(g.base)+' → '+fmt(g.adjusted)+' กรัม · คู่/คี่ถูก '+g.hitBase+' → '+g.hitAdjusted+' จาก 10').join('<br>');
+ return '<details><summary>'+(c.offset?'ใช้ค่าปรับจากประวัติ':'ใช้ค่าจากสูตรเดิม')+'</summary>'+
+ '<p>หาค่าปรับจาก 20 ครั้งแรก แล้วเทียบสูตรเดิมกับสูตรปรับใน 2 ชุดหลัง ชุดละ 10 ครั้ง</p><p>'+detail+'</p>'+
+ '<small>ใช้ค่าปรับเฉพาะเมื่อคลาดเฉลี่ยลดลงอย่างน้อย 10% และจำนวนครั้งที่ทายคู่/คี่ถูกไม่ลดลงในทั้งสองชุด ผลย้อนหลังไม่ใช่การรับประกัน</small></details>';
+}
+function reliability(test,v){
+ let stats='';
+ if(test.length>=10){
+  const errors=sorted(test.map(s=>Math.abs(s.pred.w-s.weight)));
+  const err=errors[Math.ceil(errors.length*.8)-1];
+  const margin=Math.ceil(err*100)/100;
+  const lo=Math.max(.01,Math.floor((v-margin)*100)/100),hi=Math.ceil((v+margin)*100)/100;
+  stats='<p><b>ความคลาดเคลื่อนย้อนหลัง:</b> อย่างน้อย 80% จาก '+test.length+' ครั้ง คลาดไม่เกิน '+fmt(margin)+' กรัม<br>ลองเผื่อค่าคลาดเคลื่อน: '+fmt(lo)+'–'+fmt(hi)+' กรัม <small>(ไม่ใช่การรับประกัน)</small></p>';
+ }else{
+  stats='<p><small>มีผลเทียบตาชั่ง '+test.length+' / 10 ครั้ง ยังไม่พอแสดงช่วงคลาดเคลื่อน</small></p>';
+ }
+ return stats+'<p class="muted">เลขท้ายของค่าจากภาพเปลี่ยนได้แม้น้ำหนักคลาดเพียงเล็กน้อย ใช้ตาชั่งยืนยันผลจริง</p>';
+}
+function calculationDetails(p,n,v,c){
+ const sig=forecastText,wt=x=>(100*x).toFixed(0)+'%';
+ if(p.priorOnly)return '<details><summary>ดูวิธีคำนวณน้ำหนัก</summary><p>คำนวณค่าเฉลี่ย'+(p.profile.active?'เชิงเรขาคณิต':'')+'ถ่วงน้ำหนักของผลชั่งจริงทั้ง '+n+' ตัวอย่าง ได้ '+forecastText(v)+' กรัม (ทศนิยม 2 ตำแหน่ง) ไม่ได้วัดขนาดจากภาพนี้</p></details>';
+ return '<details><summary>ดูวิธีคำนวณน้ำหนัก</summary><ol>'+
+ '<li>เทียบรูปร่าง ขนาดในภาพ และสีกับ '+p.shapeCount+' ภาพ'+(p.priorCount?' และใช้ผลชั่งจริงจากอีก '+p.priorCount+' ภาพที่อ่านรูปทรงไม่ได้':'')+' ให้น้ำหนักภาพที่คล้ายและชัดกว่ามากกว่า ได้ '+sig(p.similar)+' กรัม</li>'+
+ '<li>ใช้ความสัมพันธ์ระหว่างพื้นที่ในภาพกับน้ำหนักที่ชั่งจริง ได้ '+sig(p.model)+' กรัม'+(p.mix===0?' (ยังไม่นำมาผสม)':'')+'</li>'+
+ (p.profile.active?'<li>ใช้ค่าเฉลี่ยเชิงเรขาคณิตถ่วงน้ำหนักสำหรับกุ้งขนาดเล็ก ผสมผลเทียบภาพ '+wt(1-p.mix)+' และแบบจำลอง '+wt(p.mix)+' ได้ '+sig(p.raw)+' กรัม</li>':'<li>ผสมผล: '+sig(p.similar)+' × '+wt(1-p.mix)+' + '+sig(p.model)+' × '+wt(p.mix)+' ≈ '+sig(p.raw)+' กรัม</li>')+
+ '<li>จำกัดให้อยู่ในช่วงน้ำหนักที่เคยชั่ง '+forecastText(p.min)+'–'+forecastText(p.max)+' กรัม ได้ '+forecastText(p.w)+' กรัม</li>'+
+ (c.offset?'<li>ปรับตามความคลาดเคลื่อนย้อนหลัง แล้วได้ '+forecastText(v)+' กรัม</li>':'')+
+ '<li>ใช้เลขตัวสุดท้ายของ '+forecastText(v)+' หลังตัดทศนิยมให้เหลือ 2 ตำแหน่งโดยไม่ปัดขึ้น</li>'+
+ '</ol><small>ค่าที่แสดงย่อเป็น 2 ตำแหน่งเท่านั้น ภายในยังคำนวณละเอียด และไม่ใช่ความแม่นยำของการชั่ง</small></details>';
+}
+const validFeatures=f=>Array.isArray(f)&&f.length===7&&f.every(v=>Number.isFinite(v)&&Math.abs(v)<25);
+function lightEvidence(samples,profile=weightProfile(samples)){
+ const compared=samples.filter(s=>!s.autoRisk&&!s.pred?.provisional&&s.pred?.lastDigitRule===true&&s.pred.decimals===2&&s.pred.modelRev===MODEL_REV&&s.pred.smallMode===profile.active&&valid(s.pred.photoRaw)&&valid(s.pred.photoLight)&&typeof s.enteredWeight==='string').slice(-20);
+ if(compared.length<20)return {n:compared.length,pass:false,blocks:null};
+ const blocks=[compared.slice(0,10),compared.slice(10)].map(group=>{
+  const mae=k=>avg(group.map(s=>Math.abs(s.weight-forecastValue(s.pred[k]))));
+  const hits=k=>group.filter(s=>parity(actualText(s))===forecastParity(s.pred[k])).length;
+  return {raw:mae('photoRaw'),light:mae('photoLight'),rawHits:hits('photoRaw'),lightHits:hits('photoLight')};
+ });
+ return {n:20,pass:blocks.every(g=>g.raw>0&&g.light<g.raw&&g.light<=.9*g.raw&&g.lightHits>=g.rawHits),blocks};
+}
+function lightReport(a,trial,e){
+ if(!a.lit||a.lit.issue)return '<p><small>วิธีชดเชยแสงยังแยกขอบภาพนี้ไม่ได้ชัด จึงไม่ใช้ค่านี้</small></p>';
+ if(!trial)return '<p><small>วิธีชดเชยแสงยังมีภาพอ้างอิงไม่พอ หรือภาพนี้ต่างจากคลังมาก</small></p>';
+ if(!e.blocks)return '<p><small>กำลังเทียบวิธีชดเชยแสงกับตาชั่ง '+e.n+' / 20 ตัว ช่วงนี้ยังใช้ผลจากวิธีเดิมเมื่อภาพเดิมผ่าน</small></p>';
+ const notes=e.blocks.map((g,i)=>'ชุด '+(i+1)+': คลาดเฉลี่ย '+fmt(g.raw)+' → '+fmt(g.light)+' กรัม · คู่/คี่ถูก '+g.rawHits+' → '+g.lightHits+' จาก 10');
+ return '<details><summary>'+(e.pass?'วิธีชดเชยแสงผ่านการทดสอบย้อนหลัง':'วิธีชดเชยแสงยังไม่ผ่านเกณฑ์')+'</summary><p>'+notes.join('<br>')+'</p></details>';
+}
+const MIN_IMAGES=5;
+function readiness(){
+ const n=currentRows().length,ready=n>=MIN_IMAGES;
+ $('readyProgress').value=Math.min(n,MIN_IMAGES);
+ $('readyTitle').textContent=storageMode==='opening'?'กำลังเปิดคลังภาพ':ready?'พร้อมประเมินจากภาพ':'ตั้งชุดอ้างอิง '+n+' / '+MIN_IMAGES+' ภาพ';
+ const status=storageMode==='memory'?' · บันทึกชั่วคราว ต้องสำรอง JSON ก่อนปิด':storageMode==='local'?' · ใช้คลังสำรองในเบราว์เซอร์':'';
+ const shapes=currentRows().filter(shapeAvailable).length,profile=weightProfile(currentRows());
+ $('readyHelp').textContent=(ready?'ตัวอย่างทั้งหมด '+n+' ภาพ · อ่านรูปทรงได้ '+shapes+' ภาพ · อ้างอิงจากน้ำหนักจริง '+(n-shapes)+' ภาพ · ต่ำกว่า 1 กรัม '+profile.small+'/'+n+' ตัว'+(profile.active?' · ใช้สูตรน้ำหนักน้อย':''):'ถ่ายกุ้งคนละตัว ชั่งจริง แล้วบันทึกให้ครบ 5 ตัว (ทุกภาพนับเป็นตัวอย่าง)')+status;
+ $('save').textContent=storageMode==='memory'?'บันทึกชั่วคราว (สำรอง JSON ก่อนปิด)':'บันทึกภาพและน้ำหนัก';
+ $('saveHelp').textContent=storageMode==='memory'?'ข้อมูลยังไม่ถูกเก็บถาวร เมื่อบันทึกแล้วไปคลังภาพ → สำรอง JSON ก่อนปิดหน้านี้':'บันทึกหนึ่งภาพต่อกุ้งหนึ่งตัว ทุกภาพที่ชั่งจริงนับเป็นตัวอย่าง';
+}
+function analysis(){
+ const out=$('result'),a=current,refs=currentRows(),n=refs.length;
+ if(a?.locked)return;
+ $('save').disabled=true;
+ if(a){a.pred=null;a.useLight=false}
+ if(!a){out.innerHTML='<div class="box">'+(n<MIN_IMAGES?'ยังไม่ทายน้ำหนักจนกว่าจะมีตัวอย่างที่ชั่งจริงครบ 5 ภาพ':'เลือกภาพใหม่เพื่อเทียบกับ '+n+' ภาพในคลัง')+'</div><small>'+rule()+'</small>';return}
+ if(rows.some(s=>s.id===a.id||s.photo===a.photo)){out.textContent='บันทึกภาพนี้แล้ว เลือกภาพใหม่หรือแก้ผลในคลังภาพ';return}
+ $('save').disabled=storageMode==='opening';
+ if(n<MIN_IMAGES){out.innerHTML='<div class="box"><b>ชุดอ้างอิง '+n+' / '+MIN_IMAGES+' ภาพ</b><p>ผ่านเกณฑ์บันทึกเป็นตัวอย่าง กรอกน้ำหนักจริงได้เลย ระบบจะเริ่มประมาณเมื่อครบ 5 ภาพ</p></div>';return}
+ const imageF=!a.issue&&a.clip<=.75&&validFeatures(a.f)?a.f:null;
+ const p=predict(imageF),c=p.priorOnly?{offset:0,n:0,blocks:null}:calibration(rows),photoRaw=correctedWeight(p.w,c.offset);
+ const lightRows=refs.map(s=>({...s,f:validFeatures(s.lightF)?s.lightF:null}));
+ const alt=imageF&&a.lit&&!a.lit.issue&&lightRows.filter(shapeAvailable).length>=MIN_IMAGES?predict(a.lit.f,lightRows):null;
+ const trial=alt&&!alt.far?alt:null,e=lightEvidence(rows);
+ a.useLight=!!(trial&&e.pass&&!p.far);
+ const v=forecastValue(a.useLight?trial.w:photoRaw);
+ const chosen=a.useLight?trial:p,provisional=!!(chosen.far||a.autoLow||a.autoRisk);
+ a.pred={w:v,uncorrected:p.w,base:p.base,refs:p.refs,n,lastDigitRule:true,decimals:2,modelRev:MODEL_REV,smallMode:chosen.profile.active,photoRaw,photoLight:trial?.w,...(chosen.priorOnly?{priorOnly:true}:{}),...(provisional?{provisional:true}:{})};
+ const scores=rows.filter(s=>s.pred?.decimals===2&&s.pred.modelRev===MODEL_REV&&s.pred.smallMode===chosen.profile.active&&!!s.pred.priorOnly===!!chosen.priorOnly);
+ out.innerHTML=('<div class="box forecast-box"><small class="heading">'+(chosen.priorOnly?'น้ำหนักประมาณจากประวัติ (อ่านรูปทรงภาพไม่ได้)':'น้ำหนักประมาณจากภาพ')+' · ไม่ใช่ผลชั่งจริง'+(provisional?' · ความเชื่อมั่นต่ำ':'')+'</small><div class="big">'+forecastText(v)+' กรัม</div><h3>'+tag(forecastParity(v))+'</h3><p><small>'+parityExplanation(forecastText(v))+'</small></p></div>'+
+ (chosen.profile.active?'<p><small>สูตรกุ้งน้ำหนักน้อย · ต่ำกว่า 1 กรัม '+chosen.profile.small+' / '+chosen.profile.total+' ตัวอย่าง · ไม่จำกัดผลที่ 1 กรัม</small></p>':'')+(provisional?'<p class="muted">'+(chosen.priorOnly?'อ่านรูปทรงไม่ได้ จึงประเมินจากน้ำหนักชั่งจริงย้อนหลังเท่านั้น':'ภาพนี้หรือข้อมูลอ้างอิงมีความไม่แน่นอน')+' เลขท้ายตาชั่งยังยืนยันไม่ได้</p>':'')+reliability(scores,v)+(chosen.priorOnly?'':calibrationReport(c))+calculationDetails(chosen,n,v,a.useLight?{offset:0}:c)+(chosen.priorOnly?'':'<details><summary>รายละเอียดการประมวลผลแสง</summary>'+lightReport(a,trial,e)+'</details>'))+
+ (chosen.near.length?'<h3>ภาพใกล้เคียงจาก '+chosen.shapeCount+' ภาพที่อ่านรูปทรงได้</h3><div class="rail">'+chosen.near.slice(0,3).map(({s})=>'<figure><img class="thumb" src="'+s.photo+'" alt="ภาพคล้าย"><br><small>'+actualText(s)+' ก.</small></figure>').join('')+'</div>':'');
+}
+function reset(){current=null;$('threshold').disabled=false;$('autoAgain').disabled=false;$('view').hidden=$('tools').hidden=true;$('empty').hidden=false;$('weight').value='';$('answer').textContent='';analysis()}
+function stopCamera(){
+ cameraToken++;if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+ $('cameraPreview').srcObject=null;$('liveCamera').hidden=true;$('takePhoto').disabled=true;
+}
+async function startCamera(){
+ stopCamera();const token=cameraToken;
+ if(!navigator.mediaDevices?.getUserMedia){$('cameraHelp').textContent='กล้องสดต้องเปิดในเบราว์เซอร์ที่รองรับ (HTTPS หรือ localhost) ใช้กล้องมือถือหรือเลือกภาพจากเครื่องแทนได้';return}
+ $('liveCamera').hidden=false;$('cameraHelp').textContent='กำลังขอสิทธิ์กล้อง กรุณากดอนุญาตในเบราว์เซอร์';
+ try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  if(token!==cameraToken){stream.getTracks().forEach(t=>t.stop());return}
+  cameraStream=stream;const v=$('cameraPreview');v.srcObject=stream;
+  await v.play();if(token!==cameraToken)return;
+  if(v.videoWidth&&v.videoHeight)$('takePhoto').disabled=false;
+  $('cameraHelp').textContent='กล้องพร้อมแล้ว กดถ่ายภาพนี้ได้เลย';
+ }catch(e){if(token!==cameraToken)return;stopCamera();$('cameraHelp').textContent='เปิดกล้องสดไม่ได้ ('+(e.name||'ไม่ทราบสาเหตุ')+') ตรวจสิทธิ์กล้อง หรือใช้กล้องมือถือ/เลือกภาพจากเครื่อง'}
+}
+$('cameraPreview').onloadeddata=()=>{if(cameraStream&&$('cameraPreview').videoWidth)$('takePhoto').disabled=false};
+$('openCamera').onclick=startCamera;$('closeCamera').onclick=stopCamera;
+$('takePhoto').onclick=()=>{
+ const v=$('cameraPreview'),w=v.videoWidth,h=v.videoHeight;
+ if(!cameraStream||!w||!h){notify('รอกล้องพร้อมก่อนถ่าย');return}
+ const scale=Math.min(1,1280/Math.max(w,h)),c=canvas(Math.round(w*scale),Math.round(h*scale));c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ const token=cameraToken;$('takePhoto').disabled=true;
+ try{c.toBlob(blob=>{if(token!==cameraToken)return;stopCamera();if(!blob){notify('ถ่ายภาพไม่สำเร็จ ลองใหม่');return}choose(blob)},'image/jpeg',.94)}
+ catch(e){stopCamera();notify('ถ่ายภาพไม่สำเร็จ ลองเลือกภาพจากเครื่องแทน')}
+};
+window.addEventListener('pagehide',stopCamera);
+function choose(file){if(!file)return;stopCamera();return run(async()=>{
+ notify('กำลังอ่านภาพ…');const url=URL.createObjectURL(file);
+ let next;try{next=await prepare(url);try{segmentBoth(next)}catch{next.f=null;next.lit=null;next.issue='ข้อมูลรูปทรงไม่เพียงพอ';next.autoRisk=true;next.autoLow=true}}finally{URL.revokeObjectURL(url)}
+ // Only discard an existing photo once the replacement has decoded and segmented.
+ reset();current=next;mask=false;$('threshold').value=current.t;$('view').hidden=$('tools').hidden=false;$('empty').hidden=true;analysis();draw();notify('')
+})}
+for(const id of ['camera','album'])$(id).onchange=e=>{const file=e.target.files?.[0];e.target.value='';choose(file)};
+$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();choose(e.dataTransfer.files[0])};
+$('threshold').onchange=e=>{if(!current||current.locked)return;mask=true;current.t=+e.target.value;segmentBoth(current,false);analysis();draw()};
+$('autoAgain').onclick=()=>{if(!current||current.locked)return;segmentBoth(current,true);$('threshold').value=current.t;analysis();draw()};
+$('toggle').onclick=()=>{mask=!mask;draw()};
+$('clear').onclick=()=>{stopCamera();reset();notify('')};
+$('weight').oninput=()=>{const field=$('weight');if(current&&field.value.trim()){current.locked=true;$('threshold').disabled=true;$('autoAgain').disabled=true}const v=readWeight(field.value);$('answer').innerHTML=v?'ผลชั่งจริง · '+tag(parity(v))+' · '+parityExplanation(v):$('weight').value?'กรอกน้ำหนักเป็นตัวเลข เช่น 0.26':''};
+$('save').onclick=()=>run(async()=>{
+ const enteredWeight=readWeight($('weight').value);if(!enteredWeight)throw Error('กรอกน้ำหนักจริงมากกว่า 0 ถึง 100000 กรัม');
+ const weight=Number(enteredWeight);
+ if(!current)throw Error('กรุณาถ่ายหรือเลือกภาพก่อนบันทึก');
+ if(rows.some(s=>s.id===current.id||s.photo===current.photo))throw Error('พบภาพซ้ำในคลัง');
+ const {id,photo,f,pred,t,locked,lit,issue,clip,autoRisk,autoMode}=current;
+ const hasShape=!issue&&clip<=.75&&validFeatures(f),sampleMode=!hasShape?'prior':autoRisk?'limited':'shape';
+ const lightF=hasShape&&lit&&!lit.issue&&validFeatures(lit.f)?lit.f:undefined;
+ if(pred&&!locked)throw Error('กรอกน้ำหนักจริงหลังเห็นผลประเมินแล้ว');
+ await change(store=>store.add({id,photo,f:hasShape?f:null,lightF,pred,t,weight,enteredWeight,at:Date.now(),sampleMode,...(sampleMode!=='shape'?{autoRisk:true}:{}),...(autoMode?{autoMode}: {})}));
+ reset();notify('บันทึก '+enteredWeight+' กรัม · '+(parity(enteredWeight)==='X'?'คี่':'คู่')+(pred?' · คลาดเคลื่อน '+fmt(Math.abs(pred.w-weight))+' กรัม':'')+' · เก็บเป็นตัวอย่างแล้ว'+(sampleMode==='prior'?' (อ้างอิงน้ำหนักจริง)':sampleMode==='limited'?' (ลดน้ำหนักเมื่อเทียบภาพ)':'')+(storageMode==='memory'?' · ชั่วคราว กรุณาสำรอง JSON ก่อนปิด':' แล้ว'));window.scrollTo(0,0)
+});
+function metrics(){
+ const all=rows.filter(s=>s.pred?.lastDigitRule===true&&s.enteredWeight),modern=all.filter(s=>s.pred.decimals===2&&s.pred.modelRev===MODEL_REV),legacyTwo=all.filter(s=>s.pred.decimals===2&&s.pred.modelRev!==MODEL_REV),legacy=all.filter(s=>s.pred.decimals!==2),test=modern.filter(s=>!s.pred.priorOnly),prior=modern.filter(s=>s.pred.priorOnly),n=test.length;
+ const legacyReport=legacy.length?'<div class="box"><b>ผลทดสอบเดิม (ก่อนปรับเป็น 2 ตำแหน่ง)</b><p>คู่คี่ถูก '+legacy.filter(s=>parity(actualText(s))===predParity(s.pred)).length+' / '+legacy.length+' ครั้ง · คลาดเฉลี่ย '+fmt(avg(legacy.map(s=>Math.abs(s.weight-s.pred.w))))+' กรัม</p><small>เก็บคำทำนายเดิมไว้ ไม่รวมคะแนนกับกติกาใหม่</small></div>':'';
+ const legacyTwoReport=legacyTwo.length?'<div class="box"><b>ผลทดสอบ 2 ตำแหน่ง สูตรเดิม</b><p>คู่คี่ถูก '+legacyTwo.filter(s=>parity(actualText(s))===predParity(s.pred)).length+' / '+legacyTwo.length+' ครั้ง · คลาดเฉลี่ย '+fmt(avg(legacyTwo.map(s=>Math.abs(s.weight-s.pred.w))))+' กรัม</p><small>เก็บคำทำนายเดิมไว้ แยกจากสูตรรุ่นล่าสุด</small></div>':'';
+ const priorReport=prior.length?'<div class="box"><b>ผลประมาณจากประวัติ (ไม่ได้วัดรูปทรง)</b><p>คลาดเฉลี่ย '+fmt(avg(prior.map(s=>Math.abs(s.weight-s.pred.w))))+' กรัม · คู่คี่ถูก '+prior.filter(s=>parity(actualText(s))===predParity(s.pred)).length+' / '+prior.length+' ครั้ง</p></div>':'';
+ if(!n){$('metrics').innerHTML='ยังไม่มีผลทดสอบแบบ 2 ตำแหน่งจากรูปทรงภาพ '+priorReport+legacyTwoReport+legacyReport;return}
+ const hits=test.filter(s=>parity(actualText(s))===predParity(s.pred)).length,ref=test.filter(s=>parity(actualText(s))===s.pred.refs[3]).length;
+ const mae=k=>fmt(avg(test.map(s=>Math.abs(s.weight-s.pred[k]))));
+ $('metrics').innerHTML='<div class="row"><div class="box">คลาดเฉลี่ย<div class="big">'+mae('w')+'</div>กรัม</div><div class="box">คู่คี่ถูก<div class="big">'+percent(hits,n)+'</div>'+hits+' / '+n+' ครั้ง</div></div><p>ถ้าใช้ค่ามัธยฐานเดิม จะคลาดเฉลี่ย '+mae('base')+' กรัม ถ้าเลือกฝั่งที่พบบ่อยกว่าเสมอ (เสมอเลือกคู่) จะถูก '+percent(ref,n)+'</p><small>'+rule()+' · นับเฉพาะคำทำนายสูตรรุ่นล่าสุดที่มีข้อความชั่งจริง</small>'+(test.some(s=>s.pred.provisional)?'<p class="muted">รวมผลทดลองความเชื่อมั่นต่ำ '+test.filter(s=>s.pred.provisional).length+' ครั้ง (ไม่นำไปใช้ปรับค่าคลาดเคลื่อนโดยตรง)</p>':'')+(n<30?'<div class="box warn">ผลทดสอบยังน้อย ค่าที่เห็นอาจแกว่งมาก</div>':'')+(hits<=ref?'<p>ตอนนี้การทายคู่คี่จากภาพยังไม่ชนะการเลือกฝั่งที่พบบ่อยกว่า</p>':'')+priorReport+legacyTwoReport+legacyReport
+}
+function render(){
+ readiness();
+ let n=rows.length,x=rows.filter(s=>parity(actualText(s))==='X').length;
+ $('count').textContent='คลังส่วนตัว · '+n+' ภาพ';
+ $('stats').innerHTML='<div class="row"><div class="box">'+tag('O')+' '+(n-x)+(n?' · '+percent(n-x,n):'')+'</div><div class="box">'+tag('X')+' '+x+(n?' · '+percent(x,n):'')+'</div></div>'+rule();
+ document.querySelectorAll('.road').forEach(road=>{
+  let last='',col;road.replaceChildren();
+  const info=road.parentElement.querySelector('.info');
+  info.hidden=!n;info.textContent='แตะช่องเพื่อดูน้ำหนักและเวลาบันทึก';
+  for(let i=0;i<n;i++){
+   const s=rows[i],t=parity(actualText(s));
+   if(t!==last){col=document.createElement('div');road.append(col);last=t}
+   const b=document.createElement('button');b.className=t;b.textContent=t;
+   b.title='ครั้งที่ '+(i+1)+' · '+actualText(s)+' กรัม · '+date(s.at);
+   b.setAttribute('aria-label',t+' '+b.title);
+   b.onclick=()=>{info.textContent=b.title};col.append(b)
+  }
+  road.parentElement.querySelector('.streak').innerHTML=n?'ล่าสุด '+tag(last)+' · '+col.children.length+' ครั้งติดกัน':''
+ });
+ showLatest();list();metrics();analysis()
+}
+function showLatest(){
+ document.querySelectorAll('.road').forEach(r=>{
+  r.scrollLeft=r.scrollWidth;
+  r.scrollTop=Math.max(0,(r.lastElementChild?.children.length||0)*42-r.clientHeight)
+ })
+}
+tabs.forEach(b=>b.addEventListener('click',showLatest));
+const date=at=>new Date(at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
+function list(){
+ const filtered=rows.filter(s=>!$('filter').value||parity(actualText(s))===$('filter').value).reverse();
+ $('list').innerHTML=filtered.slice(0,limit).map((s,i)=>'<div class="entry"><img class="thumb" loading="lazy" alt="กุ้ง" src="'+s.photo+'"><div><b>'+actualText(s)+' ก.</b> '+tag(parity(actualText(s)))+'<br><small>'+date(s.at)+(s.enteredWeight?'':' · ข้อมูลเดิม ใช้เลขที่ยังบันทึกอยู่')+'<br>'+(s.pred?'ทาย '+predText(s.pred)+' ก. '+tag(predParity(s.pred))+(s.pred.decimals!==2?' · กติกาเดิม':'')+(s.pred.provisional?' · ความเชื่อมั่นต่ำ':'')+(s.pred.priorOnly?' · จากประวัติ':''):'ยังไม่มีผลประเมิน')+'<br>✓ ตัวอย่าง'+(!shapeAvailable(s)?' · อ้างอิงน้ำหนักจริง':s.autoRisk?' · ลดน้ำหนักภาพไม่ชัด':' · เทียบรูปทรง')+'</small></div><button data-i="'+i+'">แก้ไข</button></div>').join('')||'ยังไม่มีรายการ';
+ $('more').hidden=filtered.length<=limit;
+ $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{edit=filtered[+b.dataset.i];$('correct').value=actualText(edit);$('preview').src=edit.photo;$('editor').showModal()})
+}
+$('more').onclick=()=>{limit+=20;list()};$('filter').onchange=()=>{limit=20;list()};
+$('update').onclick=()=>run(async()=>{const enteredWeight=readWeight($('correct').value);if(!enteredWeight)throw Error('กรอกน้ำหนักมากกว่า 0 ถึง 100000 กรัม');await change(s=>s.put({...edit,weight:Number(enteredWeight),enteredWeight}));$('editor').close()});
+$('remove').onclick=()=>run(async()=>{if(confirm('ลบภาพและผลชั่งนี้หรือไม่?')){await change(s=>s.delete(edit.id));$('editor').close()}});
+$('wipe').onclick=()=>run(async()=>{if(rows.length&&prompt('สำรองข้อมูลก่อนล้างคลัง พิมพ์ ลบ เพื่อยืนยันการลบ '+rows.length+' ภาพ')==='ลบ'){await change(s=>s.clear());notify('ล้างคลังแล้ว')}});
+function downloadRows(items,prefix){
+ if(!items.length)throw Error('ยังไม่มีข้อมูลให้สำรอง');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({version:'shrimp6',mode:100,rows:items})],{type:'application/json'}));
+ a.href=url;a.download=prefix+'-'+Date.now()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+$('backup').onclick=()=>run(async()=>downloadRows(rows,'ShrimpLab'));
+$('backupFallback').onclick=()=>run(async()=>downloadRows(fallbackRows(),'ShrimpLab-fallback'));
+function check(s){
+ let p=s?.pred;
+ return s&&typeof s.id==='string'&&/^[a-f0-9]{1,8}-[a-f0-9]{1,8}$/.test(s.id)&&valid(s.weight)&&(s.enteredWeight===undefined||(typeof s.enteredWeight==='string'&&readWeight(s.enteredWeight)===s.enteredWeight&&Number(s.enteredWeight)===s.weight))&&Number.isSafeInteger(s.at)&&s.at>0&&s.at<8640000000000000&&(validFeatures(s.f)||(s.f===null&&(s.historyOnly===true&&p===null||s.sampleMode==='prior')))&&([undefined,'shape','limited','prior'].includes(s.sampleMode))&&(s.lightF===undefined||validFeatures(s.lightF))&&typeof s.photo==='string'&&/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(s.photo)&&s.photo.length<1500000&&(p===null||(p&&valid(p.w)&&(p.decimals===undefined||(p.decimals===2&&forecastValue(p.w)===p.w))&&(p.photoRaw===undefined||valid(p.photoRaw))&&(p.photoLight===undefined||valid(p.photoLight))&&(p.uncorrected===undefined||valid(p.uncorrected))&&valid(p.base)&&Array.isArray(p.refs)&&p.refs.length===4&&p.refs.every(t=>['X','O'].includes(t))))
+}
+$('restore').onchange=e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ run(async()=>{
+ let data;try{data=JSON.parse(await file.text())}catch{throw Error('เปิดไฟล์สำรองไม่ได้')}
+ if(data?.version!=='shrimp6'||!Array.isArray(data.rows)||!data.rows.every(check)||![0,1,10,100].includes(data.mode))throw Error('ไฟล์ไม่ตรงกับรูปแบบสำรองของ ShrimpLab รุ่นนี้');
+ const ids=new Set(rows.map(s=>s.id)),added=data.rows.filter(s=>{if(ids.has(s.id))return false;ids.add(s.id);return true});
+ if(!added.length)throw Error('ไม่มีภาพใหม่ให้เพิ่ม');
+ if(!confirm('เพิ่ม '+added.length+' ภาพ ข้ามภาพซ้ำ '+(data.rows.length-added.length)+' ภาพ หรือไม่?'))return;
+ await change(store=>added.forEach(s=>store.add(s)));notify('นำเข้าแล้ว '+added.length+' ภาพ')
+ })
+};
+let oldURLs=[];
+$('legacy').onclick=()=>run(async()=>{
+ oldURLs.forEach(u=>URL.revokeObjectURL(u));oldURLs=[];
+ const r=indexedDB.open('stat_photo_db_v54');r.onupgradeneeded=()=>r.transaction.abort();
+ let old=[];try{let dbOld=await request(r);try{old=await request(dbOld.transaction('samples').objectStore('samples').getAll())}finally{dbOld.close()}}catch(e){if(e.name!=='AbortError')throw e}
+ try{const extra=JSON.parse(localStorage.getItem('stat_photo_samples_v52')||'[]');if(Array.isArray(extra))old.push(...extra)}catch{}
+ $('old').innerHTML='<p class="muted">พบ '+old.length+' รายการจากเว็บเดิมบนเบราว์เซอร์นี้ แยกไว้ดูเท่านั้น ไม่รวมในการคำนวณหรือสำรองรุ่นใหม่</p>';
+ for(let s of old.reverse()){let div=document.createElement('div');div.className='entry';div.textContent=(valid(s.weight)?s.weight+' กรัม ':'')+(['X','O'].includes(s.label)?s.label:'')+' · '+date(s.at);if(s.imageBlob instanceof Blob){let im=new Image();im.className='thumb';im.loading='lazy';oldURLs.push(im.src=URL.createObjectURL(s.imageBlob));div.prepend(im)}$('old').append(div)}
+});
+run(async()=>{try{await init()}finally{readiness()}});
+</script></body></html>
